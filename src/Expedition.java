@@ -77,5 +77,43 @@ public class Expedition {
         return "";
     }
 
+    // get , set
+    public int getRow() {
+        return row;
+    }
 
+    public int getColumn() {
+        return column;
+    }
+
+    public int getEnergy() {
+        return energy;
+    }
+
+    public int getMaxEnergy() {
+        return maxEnergy;
+    }
+
+    public int getCollectedRelics() {
+        return collectedRelics;
+    }
+
+    public int getRequiredRelics() {
+        return requiredRelics;
+    }
+
+    public int getMoves() {
+        return moves;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public int getScore() {
+        if ("NOT_STARTED".equals(status)) {
+            return 0;
+        }
+        return (100 * collectedRelics) + (5 * energy);
+    }
 }
