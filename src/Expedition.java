@@ -62,5 +62,20 @@ public class Expedition {
         return "MOVED";
     }
 
+    public String execute(String command) {
+
+        if (command == null || command.trim().isEmpty()) {
+            return "INVALID_COMMAND";
+        }
+        return "INVALID_COMMAND";
+    }
+
+    public String renderMap() {
+        if ("NOT_STARTED".equals(status) || map.length == 0) {
+            return "";
+        }
+        return "";
+    }
+
 
 }
