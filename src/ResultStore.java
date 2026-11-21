@@ -1,7 +1,7 @@
 public class ResultStore {
 
     public static boolean appendResult(String path, String name, int score, String outcome) {
-        
+
         return false;
     }
 
