@@ -1,5 +1,6 @@
 
 import java.util.Random;
+import java.util.Locale;
 
 public class Expedition {
 
@@ -33,33 +34,29 @@ public class Expedition {
 
         map = new char[rows][cols];
 
-        // Fill the map with empty spaces
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
                 map[i][j] = '.';
             }
         }
 
-        // Starting position
         row = 0;
         column = 0;
         map[0][0] = 'S';
 
-        // Place the exit
-        placeRandomTile('X');
+        Random random = new Random(System.currentTimeMillis());
 
-        // Place relics
+        placeRandomTile('X', random);
+
         for (int i = 0; i < 3; i++) {
-            placeRandomTile('R');
+            placeRandomTile('R', random);
         }
 
-        // Place hazards
         for (int i = 0; i < 3; i++) {
-            placeRandomTile('H');
+            placeRandomTile('H', random);
         }
 
-        // Place the energy cache
-        placeRandomTile('C');
+        placeRandomTile('C', random);
 
         maxEnergy = 4 * rows * cols;
         energy = maxEnergy;
@@ -72,9 +69,7 @@ public class Expedition {
         return true;
     }
 
-    private void placeRandomTile(char tile) {
-
-        Random random = new Random(System.nanoTime());
+    private void placeRandomTile(char tile, Random random) {
 
         int randomRow;
         int randomColumn;
@@ -114,6 +109,7 @@ public class Expedition {
                         !direction.equals("D") &&
                         !direction.equals("L") &&
                         !direction.equals("R"))) {
+
             return "INVALID_COMMAND";
         }
 
@@ -130,21 +126,18 @@ public class Expedition {
             newColumn++;
         }
 
-        // Check map boundaries
         if (newRow < 0 || newRow >= map.length ||
                 newColumn < 0 || newColumn >= map[0].length) {
+
             return "BLOCKED";
         }
 
-        // Move the player
         row = newRow;
         column = newColumn;
         moves++;
 
-        // Every valid move costs 1 energy
         energy--;
 
-        // Check energy before applying tile effects
         if (energy <= 0) {
             energy = 0;
             status = "DEFEAT";
@@ -154,10 +147,12 @@ public class Expedition {
         char currentTile = map[row][column];
 
         if (currentTile == 'R') {
+
             collectedRelics++;
             map[row][column] = '.';
 
         } else if (currentTile == 'H') {
+
             energy -= 2;
 
             if (energy <= 0) {
@@ -167,6 +162,7 @@ public class Expedition {
             }
 
         } else if (currentTile == 'C') {
+
             energy += 5;
 
             if (energy > maxEnergy) {
@@ -195,7 +191,7 @@ public class Expedition {
             return "INVALID_COMMAND";
         }
 
-        String input = command.trim().toLowerCase();
+        String input = command.trim().toLowerCase(Locale.ROOT);
 
         if (input.equals("u")) {
             return move("U");
@@ -210,11 +206,7 @@ public class Expedition {
             return move("R");
 
         } else if (input.equals("status")) {
-            return "Status: " + status +
-                    ", Energy: " + energy +
-                    ", Relics: " + collectedRelics +
-                    "/" + requiredRelics +
-                    ", Moves: " + moves;
+            return getStatus();
 
         } else if (input.equals("map")) {
             return renderMap();
@@ -226,9 +218,10 @@ public class Expedition {
 
             if ("ACTIVE".equals(status)) {
                 status = "ABANDONED";
+                return "QUIT";
             }
 
-            return "ABANDONED";
+            return "NOT_ACTIVE";
         }
 
         return "INVALID_COMMAND";
@@ -236,33 +229,33 @@ public class Expedition {
 
     public String renderMap() {
 
-        if ("NOT_STARTED".equals(status) || map.length == 0) {
+        if (map.length == 0) {
             return "";
         }
 
-        String result = "";
+        StringBuilder result = new StringBuilder();
 
         for (int i = 0; i < map.length; i++) {
 
             for (int j = 0; j < map[i].length; j++) {
 
                 if (i == row && j == column) {
-                    result += "@";
+                    result.append("@");
                 } else {
-                    result += map[i][j];
+                    result.append(map[i][j]);
                 }
 
                 if (j < map[i].length - 1) {
-                    result += " ";
+                    result.append(" ");
                 }
             }
 
             if (i < map.length - 1) {
-                result += "\n";
+                result.append("\n");
             }
         }
 
-        return result;
+        return result.toString();
     }
 
     public int getRow() {
