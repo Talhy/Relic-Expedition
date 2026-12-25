@@ -1,5 +1,8 @@
-
+import java.util.NoSuchElementException;
 import java.util.Scanner;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 
 public class Main {
 
@@ -13,28 +16,35 @@ public class Main {
         System.out.println("=== RELIC EXPEDITION ===");
         System.out.println("Collect all relics (R) and reach the exit (X).");
 
-        while (running) {
+        try {
 
-            System.out.println("\n--- MAIN MENU ---");
-            System.out.println("1. New Game");
-            System.out.println("2. Exit");
-            System.out.print("Select an option: ");
+            while (running) {
 
-            String choice = scanner.nextLine().trim();
+                System.out.println("\n--- MAIN MENU ---");
+                System.out.println("1. New Game");
+                System.out.println("2. Exit");
+                System.out.print("Select an option: ");
 
-            if (choice.equals("1")) {
+                String choice = scanner.nextLine().trim();
 
-                startNewSession(scanner, game);
+                if (choice.equals("1")) {
 
-            } else if (choice.equals("2")) {
+                    startNewSession(scanner, game);
 
-                System.out.println("Goodbye!");
-                running = false;
+                } else if (choice.equals("2")) {
 
-            } else {
+                    System.out.println("Goodbye!");
+                    running = false;
 
-                System.out.println("Invalid option.");
+                } else {
+
+                    System.out.println("Invalid option.");
+                }
             }
+
+        } catch (NoSuchElementException e) {
+
+            System.out.println("\nInput closed. Goodbye!");
         }
 
         scanner.close();
@@ -135,7 +145,67 @@ public class Main {
         System.out.println("Moves: " + game.getMoves());
         System.out.println("Final Score: " + game.getScore());
 
+        saveGameResult(scanner, game);
+
         System.out.println("\nReturning to main menu...");
+    }
+
+    private static void saveGameResult(Scanner scanner, Expedition game) {
+
+        System.out.println("\n--- SAVE GAME RESULT ---");
+
+        String name;
+
+        while (true) {
+
+            System.out.print("Enter your player name (1-20 characters): ");
+            name = scanner.nextLine();
+
+            if (name.matches("[A-Za-z0-9_-]{1,20}")) {
+                break;
+            }
+
+            System.out.println("Invalid name!");
+            System.out.println("Use 1-20 letters, numbers, _ or -.");
+        }
+
+        try {
+
+            Files.createDirectories(Paths.get("data"));
+
+        } catch (IOException | SecurityException e) {
+
+            System.out.println("Could not create the data directory.");
+        }
+
+        boolean saved = ResultStore.appendResult(
+                "data/results.txt",
+                name,
+                game.getScore(),
+                game.getStatus()
+        );
+
+        if (saved) {
+
+            System.out.println("Your result was saved successfully.");
+
+        } else {
+
+            System.out.println("Failed to save your result.");
+        }
+
+        String[][] records = ResultStore.loadRecords("data/results.txt");
+
+        int highestScore = ResultStore.highestWinningScore(records);
+
+        if (highestScore == -1) {
+
+            System.out.println("No winning record is available.");
+
+        } else {
+
+            System.out.println("Highest winning score: " + highestScore);
+        }
     }
 
     private static int readDimension(Scanner scanner, String prompt) {
