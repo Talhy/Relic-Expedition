@@ -16,7 +16,7 @@ public class ResultStore {
 
     public static boolean appendResult(String path, String name, int score, String outcome) {
 
-        if (path == null || path.isEmpty()) {
+        if (path == null || path.trim().isEmpty()) {
             return false;
         }
 
@@ -33,9 +33,13 @@ public class ResultStore {
                 record = "\n" + record;
             }
 
-            Files.writeString(file, record, StandardCharsets.UTF_8,
+            Files.writeString(
+                    file,
+                    record,
+                    StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE,
-                    StandardOpenOption.APPEND);
+                    StandardOpenOption.APPEND
+            );
 
             return true;
 
@@ -46,7 +50,7 @@ public class ResultStore {
 
     public static String[][] loadRecords(String path) {
 
-        if (path == null || path.isEmpty()) {
+        if (path == null || path.trim().isEmpty()) {
             return new String[0][0];
         }
 
@@ -93,7 +97,8 @@ public class ResultStore {
 
         for (int i = 0; i < records.length; i++) {
 
-            if (records[i] != null && records[i].length == 3
+            if (records[i] != null
+                    && records[i].length == 3
                     && "VICTORY".equals(records[i][2])
                     && isValidScore(records[i][1])) {
 
